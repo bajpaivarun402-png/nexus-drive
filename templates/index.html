@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next-Gen Premium Cloud Drive</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* बैकग्राउंड का बहता हुआ रंग */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .animated-bg {
+            background: linear-gradient(-45deg, #0f172a, #1e1b4b, #2e1065, #0f172a);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+        /* कार्ड का तैरना */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-8px) scale(1.01); }
+        }
+        .float-card { animation: float 6s ease-in-out infinite; }
+        
+        /* ग्लोइंग इफेक्ट */
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.2), 0 0 40px rgba(16, 185, 129, 0.1);
+        }
+    </style>
+</head>
+<body class="animated-bg text-white min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 font-sans">
+
+    <div class="max-w-md w-full bg-slate-900/80 backdrop-blur-xl rounded-3xl shadow-2xl p-6 sm:p-8 border border-slate-700/50 text-center float-card glow-effect relative overflow-hidden">
+        
+        <div class="absolute -top-10 -left-10 w-28 h-28 bg-blue-500/20 rounded-full blur-2xl"></div>
+        <div class="absolute -top-10 -right-10 w-28 h-28 bg-emerald-500/20 rounded-full blur-2xl"></div>
+
+        <h1 class="text-3xl sm:text-4xl font-black bg-gradient-to-r from-blue-400 via-indigo-400 to-emerald-400 bg-clip-text text-transparent mb-2 tracking-tight">
+            NEXUS DRIVE
+        </h1>
+        <p class="text-slate-400 text-xs sm:text-sm mb-8 font-medium tracking-wide uppercase">⚡ AWS S3 Hyper-Secured Storage ⚡</p>
+
+        <form action="/upload" method="POST" enctype="multipart/form-data" id="uploadForm" onsubmit="showLoading()">
+            <input type="file" name="file" id="fileInput" class="hidden" onchange="displayFileName()">
+            
+            <div id="dropZone" onclick="openFileDialog()" class="border-2 border-dashed border-slate-600/80 hover:border-blue-400 rounded-2xl p-8 cursor-pointer transition-all duration-500 bg-slate-950/40 hover:bg-slate-800/60 mb-6 group relative overflow-hidden">
+                
+                <div class="absolute inset-0 bg-gradient-to-r from-blue-500/5 to-emerald-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                
+                <div class="text-6xl mb-4 transform group-hover:-translate-y-2 group-hover:scale-110 transition-all duration-500 dynamic-icon drop-shadow-[0_4px_12px_rgba(59,130,246,0.3)]">
+                    ☁️
+                </div>
+                
+                <p class="text-slate-300 font-semibold text-base transition-all duration-300" id="uploadText">
+                    Drag & Drop file here or <span class="text-blue-400 underline decoration-2 underline-offset-4 group-hover:text-blue-300">Browse</span>
+                </p>
+                <p class="text-xs text-slate-500 mt-3 tracking-wider font-medium">MAX FILE SIZE: 10MB</p>
+            </div>
+
+            <button type="submit" id="submitBtn" class="w-full relative group bg-gradient-to-r from-blue-500 via-indigo-500 to-emerald-500 hover:from-blue-600 hover:to-emerald-600 text-white font-extrabold py-3.5 px-4 rounded-xl transition-all duration-300 shadow-xl shadow-indigo-500/20 active:scale-[0.98] overflow-hidden">
+                <span id="btnText" class="flex items-center justify-center gap-2">
+                    Upload to Cloud 🚀
+                </span>
+                <span id="btnLoader" class="hidden flex items-center justify-center gap-2">
+                    <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Uploading to AWS S3...
+                </span>
+            </button>
+        </form>
+
+        <div class="mt-8 text-left bg-slate-950/30 p-4 rounded-2xl border border-slate-800/60">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Live S3 Repository</h3>
+                <span class="bg-blue-500/10 text-blue-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-blue-500/20 animate-pulse">Connected</span>
+            </div>
+            
+            <ul class="space-y-2.5 max-h-44 overflow-y-auto pr-1">
+                {% if files %}
+                    {% for file in files %}
+                        <li class="bg-slate-800/40 hover:bg-slate-800/80 px-4 py-2.5 rounded-xl border border-slate-700/40 text-sm flex items-center justify-between truncate transition-all duration-300 hover:translate-x-1 group">
+                            <span class="truncate text-slate-300 group-hover:text-white transition-colors">📄 {{ file }}</span>
+                            <span class="text-xs text-slate-500 bg-slate-900/60 px-2 py-0.5 rounded-md border border-slate-800 ml-2">Stored</span>
+                        </li>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-6 text-slate-500">
+                        <p class="text-2xl mb-1">📁</p>
+                        <p class="text-xs font-medium">No files in your cloud yet</p>
+                    </div>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const dropZone = document.getElementById('dropZone');
+        const uploadText = document.getElementById('uploadText');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const btnLoader = document.getElementById('btnLoader');
+
+        function openFileDialog() {
+            fileInput.click();
+        }
+
+        function displayFileName() {
+            if (fileInput.files.length > 0) {
+                uploadText.innerHTML = `Ready: <span class="text-emerald-400 font-extrabold block mt-1 bg-emerald-500/10 px-2 py-1 rounded-md border border-emerald-500/20 truncate">✓ ${fileInput.files[0].name}</span>`;
+            }
+        }
+
+        // अपलोड दबाने पर लोडर एनीमेशन दिखाने के लिए
+        function showLoading() {
+            if (fileInput.files.length > 0) {
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-80', 'cursor-not-allowed');
+                btnText.classList.add('hidden');
+                btnLoader.classList.remove('hidden');
+            }
+        }
+
+        // ड्रैग एंड ड्रॉप विजुअल्स
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-blue-400', 'bg-slate-800/80', 'scale-[0.98]');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('border-blue-400', 'bg-slate-800/80', 'scale-[0.98]');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-blue-400', 'bg-slate-800/80', 'scale-[0.98]');
+            
+            if (e.dataTransfer.files.length > 0) {
+                fileInput.files = e.dataTransfer.files;
+                displayFileName();
+            }
+        });
+    </script>
+</body>
+</html>
